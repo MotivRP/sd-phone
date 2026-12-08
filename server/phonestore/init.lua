@@ -60,6 +60,10 @@ local BY_ITEM <const> = {}
 ---@param kind string 'classic' | 'slate' | 'fold' | 'slatefold'
 ---@return string label
 local function labelOf(entry, kind)
+    if GetResourceState('melabs_inventory') == 'started' then
+        local def = exports.melabs_inventory:Items(entry.item)
+        if def and def.label then return def.label end
+    end
     if entry.label then return entry.label end
     local word = tostring(entry.color or 'phone'):gsub('_', ' '):gsub('^%l', string.upper)
     if kind == 'fold' then return ('Foldable %s Phone'):format(word) end
@@ -128,9 +132,9 @@ end
 ---@param amount integer
 local function refund(src, account, amount)
     if account == 'cash' then
-        money.add(src, 'cash', amount, 'phone-store-refund')
+        return money.add(src, 'cash', amount, 'phone-store-refund')
     else
-        bank.addMoney(src, amount, 'phone-store-refund')
+        return bank.addMoney(src, amount, 'phone-store-refund')
     end
 end
 
@@ -164,13 +168,26 @@ local function sell(src, cid, row, account)
         if account == 'cash' then return util.fail('phonestore.insufficientCash', 'Not enough cash on you') end
         return util.fail('phonestore.insufficientFunds', 'Not enough money in the bank')
     end
-    if inventory.add(src, row.item, 1) ~= true then
-        if row.price > 0 then refund(src, account, row.price) end
+    local added, result = pcall(inventory.add, src, row.item, 1)
+    if not added then
+        -- An exception may be after the item commit; never blindly refund an ambiguous delivery.
+        print(('[sd-phone:phonestore] DELIVERY UNKNOWN cid=%s item=%s amount=%s account=%s error=%s'):format(cid, row.item, row.price, account, tostring(result)))
+        return util.fail('phonestore.deliveryUnknown', 'Purchase needs staff review. Do not retry.')
+    end
+    if result ~= true then
+        if row.price > 0 then
+            local refunded, result = pcall(refund, src, account, row.price)
+            if not refunded or result == false then
+                print(('[sd-phone:phonestore] REFUND FAILED cid=%s item=%s amount=%s account=%s'):format(cid, row.item, row.price, account))
+                return util.fail('phonestore.refundFailed', 'Refund failed. Contact staff.')
+            end
+        end
         return util.fail('phonestore.noRoom', 'You have no room to carry that')
     end
 
     if row.price > 0 and account == 'bank' then
-        wallet.addExternal(cid, { label = row.label, amount = -row.price, category = 'shopping' })
+        local logged, err = pcall(wallet.addExternal, cid, { label = row.label, amount = -row.price, category = 'shopping' })
+        if not logged then print(('[sd-phone:phonestore] wallet log failed cid=%s: %s'):format(cid, tostring(err))) end
     end
     return util.ok({
         balance = has(src, 'bank'),
