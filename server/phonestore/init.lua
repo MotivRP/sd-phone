@@ -163,6 +163,23 @@ end)
 ---@param account string 'bank' or 'cash', already checked against what the store takes
 ---@return table envelope { balance, cash, account, item, label, price }
 local function sell(src, cid, row, account)
+    if account == 'cash' and GetResourceState('melabs_inventory') == 'started' then
+        local paid, result, why = pcall(function()
+            return exports.melabs_inventory:BuyPhoneWithCash(src, player.getRealIdentifier(src), row.item, row.price)
+        end)
+        if not paid then
+            print(('[sd-phone:phonestore] CASH COMMIT UNKNOWN cid=%s item=%s amount=%s error=%s'):format(cid, row.item, row.price, tostring(result)))
+            return util.fail('phonestore.deliveryUnknown', 'Purchase needs staff review. Do not retry.')
+        end
+        if result ~= true then
+            if why == 'insufficientCash' then return util.fail('phonestore.insufficientCash', 'Not enough cash on you') end
+            return util.fail('phonestore.noRoom', 'You have no room to carry that')
+        end
+        return util.ok({
+            balance = has(src, 'bank'), cash = has(src, 'cash'), account = account,
+            item = row.item, label = row.label, price = row.price,
+        })
+    end
     if not inventory.canCarry(src, row.item, 1) then return util.fail('phonestore.noRoom', 'You have no room to carry that') end
     if row.price > 0 and not charge(src, account, row.price) then
         if account == 'cash' then return util.fail('phonestore.insufficientCash', 'Not enough cash on you') end
