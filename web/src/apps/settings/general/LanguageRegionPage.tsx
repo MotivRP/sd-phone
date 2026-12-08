@@ -17,6 +17,7 @@ export function LanguageRegionPage({ onBack }: { onBack: () => void }) {
     const current = SUPPORTED_LOCALES.find(o => o.code === locale)?.name ?? 'English';
     const isBrazilianPortuguese = locale.toLowerCase() === 'pt-br';
     const metric = usesMetricUnits(locale);
+    const isSwedish = /^sv(?:-|$)/i.test(locale);
 
     const subNode = picking ? (
         <LanguagePickerPage
@@ -32,7 +33,7 @@ export function LanguageRegionPage({ onBack }: { onBack: () => void }) {
                 <ListRow label={t('settings.language', 'Language')} value={current} onPress={() => setPicking(true)} divider />
                 <ListRow
                     label={t('settings.region', 'Region')}
-                    value={isBrazilianPortuguese
+                    value={isSwedish ? 'Sverige' : isBrazilianPortuguese
                         ? t('settings.regionBrazil', 'Brazil')
                         : t('settings.regionUnitedStates', 'United States')}
                 />
@@ -56,15 +57,15 @@ export function LanguageRegionPage({ onBack }: { onBack: () => void }) {
             </ListGroup>
 
             <ListGroup header={t('settings.numberFormats', 'Number formats')}>
-                <ListRow label={t('settings.number', 'Number')}   value={t('settings.numberSample', '1,234.56')} chevron={false} divider />
+                <ListRow label={t('settings.number', 'Number')}   value={isSwedish ? new Intl.NumberFormat('sv-SE').format(1234.56) : t('settings.numberSample', '1,234.56')} chevron={false} divider />
                 <ListRow
                     label={t('settings.currency', 'Currency')}
-                    value="USD ($)"
+                    value={isSwedish ? "SEK (kr)" : "USD ($)"}
                     chevron={false}
                     divider
                 />
                 <ListRow label={t('settings.date', 'Date')}     value={formatMediumDate(new Date())} chevron={false} divider />
-                <ListRow label={t('settings.time', 'Time')}     value={t('settings.timeSample', '8:22 PM')} chevron={false} />
+                <ListRow label={t('settings.time', 'Time')}     value={isSwedish ? '20:22' : t('settings.timeSample', '8:22 PM')} chevron={false} />
             </ListGroup>
         </SubPage>
     );
