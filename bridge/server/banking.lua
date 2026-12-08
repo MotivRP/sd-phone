@@ -172,7 +172,11 @@ function banking.addMoney(src, amount, reason)
     elseif name == 'prism_banking' then
         if try(function() exports['prism_banking']:AddBankingTransaction(src, 'deposit', amount, 'phone', false, reason or 'Phone transfer', reason or '') end) then return true end
     end
-    money.add(src, 'bank', amount, reason)
+    local result = money.add(src, 'bank', amount, reason)
+    if result == false or (framework.qb and result ~= true) then
+        unexpect(src, amount, false)
+        return false
+    end
     return true
 end
 
