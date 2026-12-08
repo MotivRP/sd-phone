@@ -6,8 +6,8 @@ import { sectionHeader } from '@/ui/surfaces';
 import { FramedPreview, framingScale } from './CasePreview';
 import type { Design, PhoneBody, PhoneLook } from './casesApi';
 
-export const ACCENT = '#7FA696';
-export const BUY_BG = 'linear-gradient(180deg, #9ABFAF 0%, #7FA696 100%)';
+export const ACCENT = 'var(--mot-accent,#7FA696)';
+export const BUY_BG = 'linear-gradient(180deg, var(--mot-accent-hover,#9ABFAF) 0%, var(--mot-accent,#7FA696) 100%)';
 
 export const money = (n: number) => `${new Intl.NumberFormat('sv-SE', { maximumFractionDigits: 0 }).format(n)} kr`;
 
@@ -20,7 +20,7 @@ function isLight(hex: string): boolean {
 
 export function CheckBadge({ className = '' }: { className?: string }) {
     return (
-        <span className={`flex h-[20px] w-[20px] items-center justify-center rounded-full bg-[#7FA696] shadow-[0_1px_3px_rgba(0,0,0,0.25)] ${className}`}>
+        <span className={`flex h-[20px] w-[20px] items-center justify-center rounded-full bg-[var(--mot-accent,#7FA696)] shadow-[0_1px_3px_rgba(0,0,0,0.25)] ${className}`}>
             <Check className="h-[12px] w-[12px] text-white" strokeWidth={3.4} />
         </span>
     );
@@ -187,14 +187,14 @@ export function OptionTile({ selected, label, price, wellH, onPress, count, disa
         >
             <span
                 className={`relative flex w-full items-center justify-center overflow-hidden rounded-[16px] transition-shadow duration-150 ${
-                    selected ? 'shadow-[0_0_0_2.5px_#7FA696]' : 'shadow-[0_0_0_1px_rgba(0,0,0,0.05)] dark:shadow-[0_0_0_1px_rgba(255,255,255,0.06)]'
+                    selected ? 'shadow-[0_0_0_2.5px_var(--mot-accent,#7FA696)]' : 'shadow-[0_0_0_1px_rgba(0,0,0,0.05)] dark:shadow-[0_0_0_1px_rgba(255,255,255,0.06)]'
                 }`}
                 style={{ height: wellH, background: 'rgb(var(--well, var(--surface)))' }}
             >
                 <span aria-hidden className="absolute inset-0 bg-[radial-gradient(70%_60%_at_50%_40%,rgba(255,255,255,0.6),rgba(255,255,255,0)_75%)] dark:bg-[radial-gradient(70%_60%_at_50%_40%,rgba(255,255,255,0.08),rgba(255,255,255,0)_75%)]" />
                 <span className="relative">{children}</span>
                 {selected && (count ? (
-                    <span className="absolute end-1.5 top-1.5 flex h-[20px] min-w-[20px] items-center justify-center rounded-full bg-[#7FA696] px-1 text-[12px] font-bold tabular-nums text-[#0B0B0B] shadow-[0_1px_3px_rgba(0,0,0,0.25)]">
+                    <span className="absolute end-1.5 top-1.5 flex h-[20px] min-w-[20px] items-center justify-center rounded-full bg-[var(--mot-accent,#7FA696)] px-1 text-[12px] font-bold tabular-nums text-[var(--mot-accent-text,#0B0B0B)] shadow-[0_1px_3px_rgba(0,0,0,0.25)]">
                         {count}
                     </span>
                 ) : <CheckBadge className="absolute end-1.5 top-1.5" />)}
