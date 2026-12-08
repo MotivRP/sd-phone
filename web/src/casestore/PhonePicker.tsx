@@ -107,7 +107,7 @@ export function PhonePicker({ phones, frame, body, look, onShown }: {
                             disabled={busy !== null && busy !== i}
                             onClick={() => void pick(i)}
                             className={`flex h-[40px] max-w-[200px] shrink-0 items-center gap-2 rounded-[11px] bg-surface pe-3 ps-2.5 text-[13.5px] font-semibold transition-[box-shadow,transform,opacity] duration-150 active:scale-[0.96] disabled:opacity-50 ${
-                                on ? 'text-white shadow-[0_0_0_2px_#F59E0B]' : 'text-white/75 shadow-[inset_0_0_0_1px_rgba(255,255,255,0.06)] hover:text-white'
+                                on ? 'text-white shadow-[0_0_0_2px_var(--mot-accent,#7FA696)]' : 'text-white/75 shadow-[inset_0_0_0_1px_rgba(255,255,255,0.06)] hover:text-white'
                             }`}
                         >
                             {busy === i ? <Spinner size={14} /> : <PhoneGlyph hex={frameHex(p.color)} fold={p.fold} look={p.look} />}
