@@ -4660,6 +4660,7 @@
     "buyFailed": "That did not work. Try again.",
     "buyNone": "Buy",
     "cash": "Cash",
+    "deliveryUnknown": "Purchase needs staff review. Do not retry.",
     "disabled": "No phones are sold here",
     "eyebrow": "Phone Store",
     "fallback": "Phones",
@@ -4681,6 +4682,7 @@
     "paidCash": "{amount} paid in cash. Use it to set it up.",
     "payWith": "Pay with",
     "pickOne": "Pick a phone",
+    "refundFailed": "Refund failed. Contact staff.",
     "short": "Not enough money in the bank",
     "shortCash": "Not enough cash on you",
     "tooFast": "Slow down a little"
