@@ -238,16 +238,33 @@ local inUse = {}
 ---The phones a player carries, in the order the config lists them, each with the case fitted to it.
 ---@param src number player server id
 ---@return { color: string, label: string, fold: boolean, look: string, case: CaseDesign|false }[]
+local function motivRowsByName(src)
+    if GetResourceState('melabs_inventory') ~= 'started' then return nil end
+    local groups = {}
+    local rows = exports.melabs_inventory:GetInventoryItems(src) or {}
+    for _, row in pairs(rows) do
+        if PHONES[row.name] then
+            local list = groups[row.name] or {}
+            groups[row.name] = list
+            list[#list + 1] = row
+        end
+    end
+    for _, list in pairs(groups) do table.sort(list, function(a,b) return a.slot < b.slot end) end
+    return groups
+end
+
 local function phonesOf(src)
     local out = {}
+    local carried = motivRowsByName(src)
     local foldable = (config.Phone or {}).Foldable == true
     for _, entry in ipairs((config.Phone or {}).Items or {}) do
-        if entry.item and entry.color and inventory.count(src, entry.item) > 0 then
+        local rows = carried and carried[entry.item]
+        if entry.item and entry.color and ((carried and rows and rows[1]) or (not carried and inventory.count(src, entry.item) > 0)) then
             local word = tostring(entry.color):gsub('_', ' ')
-            local row = ITEMS and inventory.searchSlots(src, entry.item)[1] or nil
+            local row = ITEMS and (carried and rows[1] or inventory.searchSlots(src, entry.item)[1]) or nil
             out[#out + 1] = {
                 color = entry.color,
-                label = entry.label or (word:gsub('^%l', string.upper) .. ' Phone'),
+                label = carried and inventory.label(entry.item) or entry.label or (word:gsub('^%l', string.upper) .. ' Phone'),
                 fold  = foldable and folds(entry),
                 look  = lookOf(entry),
                 case  = row and rules.clean(type(row.metadata) == 'table' and row.metadata.case or nil) or false,
@@ -289,8 +306,10 @@ local function phoneInUse(src)
             return row
         end
     end
+    local carried = motivRowsByName(src)
     for _, entry in ipairs((config.Phone or {}).Items or {}) do
-        local row = entry.item and inventory.searchSlots(src, entry.item)[1] or nil
+        local rows = carried and carried[entry.item]
+        local row = rows and rows[1] or (not carried and entry.item and inventory.searchSlots(src, entry.item)[1]) or nil
         if row then
             inUse[src] = { item = entry.item, slot = row.slot }
             return row
@@ -502,8 +521,9 @@ end
 ---@return table[] rows the slots (bridge SlotEntry)
 local function phoneRows(src)
     local out = {}
+    local carried = motivRowsByName(src)
     for _, entry in ipairs((config.Phone or {}).Items or {}) do
-        local rows = entry.item and inventory.searchSlots(src, entry.item) or {}
+        local rows = carried and (carried[entry.item] or {}) or (entry.item and inventory.searchSlots(src, entry.item) or {})
         for i = 1, #rows do out[#out + 1] = rows[i] end
     end
     return out
@@ -513,6 +533,7 @@ end
 ---@param row table a phone's slot
 ---@return string label
 local function phoneLabel(row)
+    if GetResourceState('melabs_inventory') == 'started' then return inventory.label(row.name) end
     local entry = PHONES[row.name] or {}
     if entry.label then return entry.label end
     local word = tostring(entry.color or 'phone'):gsub('_', ' ')
