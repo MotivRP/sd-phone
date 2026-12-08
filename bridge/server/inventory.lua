@@ -386,6 +386,9 @@ inventory.canCarry = chooseCanCarry()
 ---per-item export ('phone' -> 'usePhone'); with no path at all, registration errors at boot.
 ---@return fun(item: string, cb: fun(source: number, item?: any, inv?: table, slot?: any, data?: any)): nil
 local function chooseRegisterUsable()
+    if GetResourceState('melabs_inventory') == 'started' and framework.qb then
+        return function(item, cb) return framework.core.Functions.CreateUseableItem(item, cb) end
+    end
     -- ai-core keeps the registration itself and hands it to whichever inventory is active, so it
     -- survives an inventory restart. The handler gets (source, { name, slot, count, metadata }).
     if ON_LAYER then
@@ -434,6 +437,12 @@ inventory.registerUsable = chooseRegisterUsable()
 ---table, then to the raw key.
 ---@return fun(itemName: string): string|nil
 local function chooseLabel()
+    if GetResourceState('melabs_inventory') == 'started' then
+        return function(item)
+            local def = exports.melabs_inventory:Items(item)
+            return def and def.label or item
+        end
+    end
     if ON_LAYER then
         return function(itemName)
             local ok, def = pcall(exports[LAYER].GetItemDefinition, exports[LAYER], itemName)
