@@ -85,7 +85,7 @@ export function YourCases({ state, frameHex, look, selected, onSelect, onPatch, 
                         return (
                             <div
                                 key={`${i}:${designKey(d)}`}
-                                className={`rounded-[16px] bg-surface p-2 transition-shadow duration-150 ${on ? 'shadow-[0_0_0_2px_#F59E0B]' : 'shadow-[inset_0_1px_0_rgba(255,255,255,0.05)]'}`}
+                                className={`rounded-[16px] bg-surface p-2 transition-shadow duration-150 ${on ? 'shadow-[0_0_0_2px_var(--mot-accent,#7FA696)]' : 'shadow-[inset_0_1px_0_rgba(255,255,255,0.05)]'}`}
                             >
                                 {confirming === i ? (
                                     <div className="flex min-h-[96px] flex-col justify-center px-2">
@@ -139,12 +139,12 @@ export function YourCases({ state, frameHex, look, selected, onSelect, onPatch, 
                                                 onClick={() => void wear(worn ? null : i)}
                                                 disabled={busy !== null || (!worn && blocked)}
                                                 className={`flex h-[32px] min-w-[86px] items-center justify-center rounded-full px-3 text-[14px] font-semibold transition-[transform,opacity] duration-150 active:scale-95 disabled:opacity-40 ${
-                                                    worn ? 'bg-white/[0.1]' : 'text-[#2b1703]'
+                                                    worn ? 'bg-white/[0.1]' : 'text-[var(--mot-accent-text,#0B0B0B)]'
                                                 }`}
                                                 style={worn ? undefined : { background: BUY_BG }}
                                             >
                                                 {busy === i || (worn && busy === 'off')
-                                                    ? <Spinner size={16} className={worn ? '' : '!border-[#2b1703]/30 !border-t-[#2b1703]'} />
+                                                    ? <Spinner size={16} className={worn ? '' : '!border-[var(--mot-accent-text,#0B0B0B)]/30 !border-t-[var(--mot-accent-text,#0B0B0B)]'} />
                                                     : worn ? t('cases.takeOff', 'Take Off') : t('cases.putOn', 'Put On')}
                                             </button>
                                             <div className="flex gap-1">
