@@ -240,9 +240,12 @@ return {
         -- rather than added to it: '555' with Length 10 gives 555 plus 7 random
         -- digits, so 5551234567. Formats below are unaffected.
         --
-        -- It cannot start with 0 or 1 and must leave 4 digits random; break
+        -- It cannot start with 1 (or 0 unless AllowLeadingZero is true) and must leave 4 digits random; break
         -- either rule and it is ignored, with the reason printed on boot.
         Prefix = '',
+        -- Swedish mobile numbers; remove Prefixes and disable AllowLeadingZero to revert.
+        Prefixes = { '070', '072', '073' },
+        AllowLeadingZero = true,
 
         -- How a number is displayed, keyed by how many digits it has. Each X is
         -- replaced by the next digit and every other character is printed
@@ -253,7 +256,7 @@ return {
         -- add an entry for the new length and KEEP the old one, and numbers
         -- already in circulation still read properly next to the new ones.
         Formats = {
-            [10] = '(XXX) XXX-XXXX',
+            [10] = 'XXX-XXX XX XX',
 
             -- An 11-digit entry sits alongside it quite happily, which is what
             -- keeps numbers readable either side of a Length change. This one
@@ -269,7 +272,7 @@ return {
         -- digit number while everyone else keeps getting Length digits.
         --
         -- Generated numbers never use it. It must sit inside 2 to 15, a custom
-        -- number cannot start with 0, and a company or emergency line (911) is
+        -- number may start with 0 only when AllowLeadingZero is true and it matches a configured prefix; a company or emergency line (911) is
         -- refused because the dialler resolves those ahead of player numbers.
         -- Set it to nil to accept only the lengths above.
         Custom = { MinLength = 2, MaxLength = 3 },

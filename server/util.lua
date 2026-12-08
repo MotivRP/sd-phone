@@ -154,24 +154,32 @@ local MIN_RANDOM = 4
 ---@type string Digits every new number starts with, from config.Phone.Number.Prefix. An unusable
 ---prefix is refused outright rather than half-applied, and says so on boot: silently handing out
 ---numbers in a shape the server owner did not ask for is worse than ignoring the setting.
-local PREFIX = (function()
-    local raw = (tostring(NUMBER.Prefix or ''):gsub('%D', ''))
-    if raw == '' then return '' end
-
-    local lead = raw:sub(1, 1)
-    if lead == '0' or lead == '1' then
-        print(('^3[sd-phone]^0 Number.Prefix "%s" ignored: it cannot start with 0 or 1, because a leading zero is lost the first time the number passes through tonumber.'):format(raw))
-        return ''
+local ALLOW_ZERO = NUMBER.AllowLeadingZero == true
+local PREFIXES = {}
+local function addPrefix(raw)
+    if type(raw) ~= 'string' or not raw:match('^%d+$') or #raw > LENGTH - MIN_RANDOM
+        or raw:sub(1, 1) == '1' or (raw:sub(1, 1) == '0' and not ALLOW_ZERO) then
+        print(('^3[sd-phone]^0 Invalid number prefix: %s'):format(tostring(raw)))
+        return
     end
-    if #raw > LENGTH - MIN_RANDOM then
-        print(('^3[sd-phone]^0 Number.Prefix "%s" ignored: it leaves fewer than %d random digits at Length %d, so numbers would collide.'):format(raw, MIN_RANDOM, LENGTH))
-        return ''
-    end
-    return raw
-end)()
+    for _, existing in ipairs(PREFIXES) do if existing == raw then return end end
+    PREFIXES[#PREFIXES + 1] = raw
+end
+if type(NUMBER.Prefixes) == 'table' and #NUMBER.Prefixes > 0 then
+    for _, raw in ipairs(NUMBER.Prefixes) do addPrefix(raw) end
+    assert(#PREFIXES > 0, '[sd-phone] No valid configured phone prefixes')
+elseif NUMBER.Prefix and NUMBER.Prefix ~= '' then
+    addPrefix(NUMBER.Prefix)
+end
+util.numberPrefix = PREFIXES[1] or ''
 
----@type string The configured prefix as it is actually being applied, empty when there is none.
-util.numberPrefix = PREFIX
+local function validLeadingZero(digits)
+    if not ALLOW_ZERO or #digits ~= LENGTH then return false end
+    for _, prefix in ipairs(PREFIXES) do
+        if digits:sub(1, #prefix) == prefix then return true end
+    end
+    return false
+end
 
 ---Renders digits into a display pattern: every X takes the next digit, every other character is
 ---literal. Digits past the pattern's last X are appended so nothing is ever silently dropped.
@@ -211,7 +219,7 @@ end
 ---held to the same rule.
 ---@return string number bare digits, `config.Phone.Number.Length` of them
 function util.randomNumber()
-    local out = { PREFIX ~= '' and PREFIX or tostring(math.random(2, 9)) }
+    local out = { #PREFIXES > 0 and PREFIXES[math.random(1, #PREFIXES)] or tostring(math.random(2, 9)) }
     for _ = #out[1] + 1, LENGTH do out[#out + 1] = tostring(math.random(0, 9)) end
     return table.concat(out)
 end
@@ -287,7 +295,7 @@ end
 ---@return 'length'|'zero'|'reserved'|nil reason
 function util.numberAssignError(digits)
     if not util.validNumberLength(digits) then return 'length' end
-    if digits:sub(1, 1) == '0' then return 'zero' end
+    if digits:sub(1, 1) == '0' and not validLeadingZero(digits) then return 'zero' end
     -- Required lazily: server.services.actions requires this module at load.
     local services = require 'server.services.actions'
     if services.jobForCallNumber(digits) then return 'reserved' end
