@@ -12,7 +12,7 @@ import {
 } from './casesApi';
 import { designParts, labelOf, partLabels, styleBlurbs, type PartKind } from './labels';
 import { StickerEditor, StickersStrip } from './StickerEditor';
-import { ACCENT, BUY_BG, CheckBadge, ColourDot, OptionTile, PanelHead, SwatchCard, money } from './ui';
+import { BUY_BG, CheckBadge, ColourDot, OptionTile, PanelHead, SwatchCard, money } from './ui';
 
 type StickerTab = 'icons' | 'brands' | 'photo';
 
@@ -63,7 +63,7 @@ export function stepView(catalog: Catalog, draft: Design, step: Step): CaseView 
 /** The colour a part has, or the one it would get when first picked: a charm in the accent, the
  *  rest in whatever reads best on the shell. */
 function partColourOf(d: Design, palette: string[], kind: ColourPart): number {
-    return d[`${kind}Color`] ?? (kind === 'charm' ? nearestRow(palette, ACCENT) : contrastRow(palette, d.color));
+    return d[`${kind}Color`] ?? (kind === 'charm' ? nearestRow(palette, '#7FA696') : contrastRow(palette, d.color));
 }
 
 function StepTabs({ step, labels, dots, dimmed, onStep }: {
@@ -132,7 +132,7 @@ function ToolButton({ label, onPress, accent = false, children }: { label: strin
             onClick={onPress}
             className={`flex h-[34px] w-[34px] items-center justify-center rounded-full transition-transform duration-150 active:scale-90 ${
                 accent
-                    ? 'animate-icon-pop text-[var(--mot-accent-text,#0B0B0B)] shadow-[0_2px_8px_rgba(245,158,11,0.35)]'
+                    ? 'animate-icon-pop text-[var(--mot-accent-text,#0B0B0B)] shadow-[0_2px_8px_rgba(127,166,150,0.35)]'
                     : 'bg-surface text-white/80 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] hover:text-white'
             }`}
             style={accent ? { background: BUY_BG } : undefined}
@@ -519,7 +519,7 @@ export function Configurator({ catalog, draft, frameHex, body, look, step, picki
                             type="button"
                             onClick={() => onPicking(true)}
                             disabled={!photoOn && full}
-                            className="mt-3 flex h-[42px] w-full items-center justify-center gap-2 rounded-[12px] bg-[var(--mot-accent,#7FA696)]/[0.16] text-[15.5px] font-semibold text-[#FBBF24] transition-[transform,opacity] duration-150 active:scale-[0.98] disabled:opacity-40 disabled:active:scale-100"
+                            className="mt-3 flex h-[42px] w-full items-center justify-center gap-2 rounded-[12px] bg-[var(--mot-accent,#7FA696)]/[0.16] text-[15.5px] font-semibold text-[var(--mot-accent,#7FA696)] transition-[transform,opacity] duration-150 active:scale-[0.98] disabled:opacity-40 disabled:active:scale-100"
                         >
                             <Images className="h-[18px] w-[18px]" strokeWidth={2.3} />
                             {photo ? t('cases.changePhoto', 'Change Photo') : t('cases.choosePhoto', 'Choose Photo')}
