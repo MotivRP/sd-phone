@@ -386,7 +386,8 @@ function casestore.open(index)
     local res = lib.callback.await('sd-phone:server:cases:state', false)
     if type(res) ~= 'table' or res.success ~= true or type(res.data) ~= 'table' then
         opening = false
-        notify.show(type(res) == 'table' and res.message or locale.t('cases.storeClosed', 'The case store is closed right now'), 'error')
+        notify.show(type(res) == 'table' and locale.t(res.messageKey or 'cases.storeClosed', res.message or 'The case store is closed right now', res.messageVars)
+            or locale.t('cases.storeClosed', 'The case store is closed right now'), 'error')
         return
     end
 
