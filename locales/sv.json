@@ -657,5 +657,28 @@
     "renameRecordingBody": "Ange ett namn för inspelningen.",
     "upToSeconds": "Upp till {n} sekunder",
     "videoCallName": "Videosamtal med {name}"
+  },
+  "settings": {
+    "languageRegion": "Språk och region",
+    "language": "Språk",
+    "region": "Region",
+    "regionBrazil": "Brasilien",
+    "regionUnitedStates": "USA",
+    "regionFormats": "Regionformat",
+    "calendar": "Kalender",
+    "calendarGregorian": "Gregoriansk",
+    "temperature": "Temperatur",
+    "temperatureCelsius": "°C",
+    "temperatureFahrenheit": "°F",
+    "measurement": "Måttenheter",
+    "measurementMetric": "Metriska",
+    "measurementImperial": "Brittiska/amerikanska",
+    "numberFormats": "Talformat",
+    "number": "Tal",
+    "numberSample": "1 234,56",
+    "currency": "Valuta",
+    "date": "Datum",
+    "time": "Tid",
+    "timeSample": "20:22"
   }
 }
