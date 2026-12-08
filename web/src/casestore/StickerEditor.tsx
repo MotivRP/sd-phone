@@ -12,7 +12,7 @@ import {
 import { partLabels, stickerName } from './labels';
 import { BUY_BG } from './ui';
 
-const ACCENT = '#F5A524';
+const ACCENT = 'var(--mot-accent,#7FA696)';
 const TURN_STEP = 5;
 
 type Grip = 'move' | 'size' | 'turn';
@@ -85,7 +85,7 @@ export function StickersStrip({ design, frameHex, palette, body, look, selected,
                     onClick={() => onOpen(selected)}
                     className="flex h-[30px] shrink-0 items-center gap-1.5 rounded-full bg-white/[0.08] px-3 text-[13.5px] font-semibold transition-[transform,background-color] duration-150 hover:bg-white/[0.12] active:scale-95"
                 >
-                    <Move className="h-[15px] w-[15px] text-[#F5A524]" strokeWidth={2.4} />
+                    <Move className="h-[15px] w-[15px] text-[var(--mot-accent,#7FA696)]" strokeWidth={2.4} />
                     {t('cases.adjust', 'Adjust')}
                 </button>
             </div>
@@ -93,7 +93,7 @@ export function StickersStrip({ design, frameHex, palette, body, look, selected,
                 {list.map((s, i) => (
                     <div
                         key={`${i}:${s.id}`}
-                        className={`flex h-[36px] shrink-0 items-center rounded-[10px] bg-white/[0.06] transition-shadow duration-150 ${i === selected ? 'shadow-[0_0_0_1.5px_#F59E0B]' : ''}`}
+                        className={`flex h-[36px] shrink-0 items-center rounded-[10px] bg-white/[0.06] transition-shadow duration-150 ${i === selected ? 'shadow-[0_0_0_1.5px_var(--mot-accent,#7FA696)]' : ''}`}
                     >
                         <button type="button" onClick={() => onOpen(i)} className="flex h-full min-w-0 items-center gap-1.5 ps-1 pe-1.5">
                             <span className="relative block h-[28px] w-[28px] shrink-0 overflow-hidden rounded-[7px]">
@@ -328,7 +328,7 @@ export function StickerEditor({ design, frameHex, palette, body, look, selected,
                 <button
                     type="button"
                     onClick={onDone}
-                    className="flex h-[32px] shrink-0 items-center gap-1.5 rounded-full px-3.5 text-[14px] font-semibold text-[#2b1703] transition-transform duration-150 active:scale-95"
+                    className="flex h-[32px] shrink-0 items-center gap-1.5 rounded-full px-3.5 text-[14px] font-semibold text-[var(--mot-accent-text,#0B0B0B)] transition-transform duration-150 active:scale-95"
                     style={{ background: BUY_BG }}
                 >
                     <Check className="h-[15px] w-[15px]" strokeWidth={3} />
