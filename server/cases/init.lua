@@ -8,7 +8,12 @@ local store = require 'server.cases.store'
 local actions = require 'server.cases.actions'
 
 -- Client-facing callbacks: thin delegates into server.cases.actions.
-lib.callback.register('sd-phone:server:cases:state',    function(src)          return actions.state(src)           end)
+lib.callback.register('sd-phone:server:cases:state', function(src)
+    local ok, res = xpcall(function() return actions.state(src) end, debug.traceback)
+    if ok then return res end
+    print(('[sd-phone:cases] store state failed for source %s: %s'):format(src, tostring(res)))
+    return { success = false, messageKey = 'cases.stateFailed', message = 'Could not load phone customisation. Check the server console.' }
+end)
 lib.callback.register('sd-phone:server:cases:equipped', function(src)          return actions.equipped(src)        end)
 lib.callback.register('sd-phone:server:cases:buy',      function(src, payload) return actions.buy(src, payload)    end)
 lib.callback.register('sd-phone:server:cases:takeoff',  function(src, payload) return actions.takeOff(src, payload) end)
