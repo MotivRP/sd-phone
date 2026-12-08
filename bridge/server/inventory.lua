@@ -231,7 +231,15 @@ local function chooseCountMany()
 end
 
 ---@type fun(source: number, names: string[]): table<string, number> Many-items count reader, bound once at load.
-inventory.countMany = chooseCountMany()
+-- MotivRP inventory owns its rows independently of QBCore PlayerData.items.
+-- Resolve at call time so inventory restarts do not leave a stale backend.
+local countManyDefault = chooseCountMany()
+inventory.countMany = function(src, names)
+    if GetResourceState('melabs_inventory') == 'started' then
+        return tally(exports['melabs_inventory']:GetInventoryItems(src), names)
+    end
+    return countManyDefault(src, names)
+end
 
 ---Predicate form of `count`: true when the player has at least `amount` of `item` (default 1).
 ---Fails closed on a nil item name.
