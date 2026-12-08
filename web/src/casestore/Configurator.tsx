@@ -92,8 +92,8 @@ function StepTabs({ step, labels, dots, dimmed, onStep }: {
                                 : 'text-white/55 hover:bg-white/[0.04] hover:text-white/85'
                         } ${dimmed[s] ? (active ? 'opacity-75' : 'opacity-40') : ''}`}
                     >
-                        {active && <span aria-hidden className="absolute inset-x-[10px] bottom-0 h-[2px] rounded-full bg-[#F5A524]" />}
-                        <Icon className={`h-[18px] w-[18px] ${active ? 'text-[#F5A524]' : ''}`} strokeWidth={2.1} />
+                        {active && <span aria-hidden className="absolute inset-x-[10px] bottom-0 h-[2px] rounded-full bg-[var(--mot-accent,#7FA696)]" />}
+                        <Icon className={`h-[18px] w-[18px] ${active ? 'text-[var(--mot-accent,#7FA696)]' : ''}`} strokeWidth={2.1} />
                         <span className="w-full truncate px-0.5 text-center text-[11.5px] font-semibold leading-none tracking-[-0.01em]">{labels[s]}</span>
                         {dot && (
                             <span
@@ -132,7 +132,7 @@ function ToolButton({ label, onPress, accent = false, children }: { label: strin
             onClick={onPress}
             className={`flex h-[34px] w-[34px] items-center justify-center rounded-full transition-transform duration-150 active:scale-90 ${
                 accent
-                    ? 'animate-icon-pop text-[#2b1703] shadow-[0_2px_8px_rgba(245,158,11,0.35)]'
+                    ? 'animate-icon-pop text-[var(--mot-accent-text,#0B0B0B)] shadow-[0_2px_8px_rgba(245,158,11,0.35)]'
                     : 'bg-surface text-white/80 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] hover:text-white'
             }`}
             style={accent ? { background: BUY_BG } : undefined}
@@ -380,7 +380,7 @@ export function Configurator({ catalog, draft, frameHex, body, look, step, picki
                 <button
                     type="button"
                     onClick={() => goStep('style')}
-                    className="mt-5 rounded-full px-5 py-2.5 text-[16px] font-semibold text-[#2b1703] transition-transform duration-150 active:scale-95"
+                    className="mt-5 rounded-full px-5 py-2.5 text-[16px] font-semibold text-[var(--mot-accent-text,#0B0B0B)] transition-transform duration-150 active:scale-95"
                     style={{ background: BUY_BG }}
                 >
                     {t('cases.chooseStyle', 'Choose Another Style')}
@@ -496,7 +496,7 @@ export function Configurator({ catalog, draft, frameHex, body, look, step, picki
                                 aria-pressed={photoOn}
                                 onClick={() => { if (photoOn) openSticker(photoAt); else if (photo) takePhoto(photo); }}
                                 className={`relative flex h-[104px] w-[104px] shrink-0 items-center justify-center overflow-hidden rounded-[16px] transition-[transform,box-shadow] duration-150 active:scale-[0.95] disabled:active:scale-100 ${
-                                    photoOn ? 'shadow-[0_0_0_2.5px_#F59E0B]' : ''
+                                    photoOn ? 'shadow-[0_0_0_2.5px_var(--mot-accent,#7FA696)]' : ''
                                 }`}
                                 style={{ background: 'rgb(var(--well, var(--surface)))' }}
                             >
@@ -519,7 +519,7 @@ export function Configurator({ catalog, draft, frameHex, body, look, step, picki
                             type="button"
                             onClick={() => onPicking(true)}
                             disabled={!photoOn && full}
-                            className="mt-3 flex h-[42px] w-full items-center justify-center gap-2 rounded-[12px] bg-[#F59E0B]/[0.16] text-[15.5px] font-semibold text-[#FBBF24] transition-[transform,opacity] duration-150 active:scale-[0.98] disabled:opacity-40 disabled:active:scale-100"
+                            className="mt-3 flex h-[42px] w-full items-center justify-center gap-2 rounded-[12px] bg-[var(--mot-accent,#7FA696)]/[0.16] text-[15.5px] font-semibold text-[#FBBF24] transition-[transform,opacity] duration-150 active:scale-[0.98] disabled:opacity-40 disabled:active:scale-100"
                         >
                             <Images className="h-[18px] w-[18px]" strokeWidth={2.3} />
                             {photo ? t('cases.changePhoto', 'Change Photo') : t('cases.choosePhoto', 'Choose Photo')}
@@ -554,7 +554,7 @@ export function Configurator({ catalog, draft, frameHex, body, look, step, picki
                     <StickersStrip design={design} frameHex={frameHex} palette={palette} body={body} look={look} selected={sel} onOpen={openSticker} onRemove={removeSticker} />
                 )}
                 {full && (
-                    <p className="-mt-1 mb-2.5 px-1 text-[12.5px] font-medium text-[#F5A524]">
+                    <p className="-mt-1 mb-2.5 px-1 text-[12.5px] font-medium text-[var(--mot-accent,#7FA696)]">
                         {t('cases.stickersFull', '{n} stickers is the most a case takes', { n: MAX_STICKERS })}
                     </p>
                 )}
