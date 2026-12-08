@@ -46,22 +46,22 @@ const BOUGHT_MS = 6000;
 const TAB_GAP = 6;
 const SLIDE = 'cubic-bezier(0.32, 0.72, 0.24, 1)';
 
-/** The panel is the case store's matte graphite; the shared controls read these. */
+/** The panel is the case store's Eucalyptus 2.0 Premium; the shared controls read these. */
 const PANEL_VARS = {
-    '--label':       '255 255 255',
-    '--hairline':    '255 255 255',
-    '--ios-gray':    '142 147 157',
-    '--base':        '10 11 13',
-    '--surface':     '27 29 33',
-    '--elevated':    '38 41 46',
-    '--control':     '48 52 58',
-    '--well':        '92 97 108',
+    '--label':       '240 240 240',
+    '--hairline':    '240 240 240',
+    '--ios-gray':    '181 181 181',
+    '--base':        '11 11 11',
+    '--surface':     '32 36 33',
+    '--elevated':    '41 59 50',
+    '--control':     '48 54 51',
+    '--well':        '56 62 58',
     '--safe-top':    '0px',
     '--safe-bottom': '0px',
 } as CSSProperties;
 
 const PANEL: CSSProperties = {
-    background: 'linear-gradient(180deg, #191b1f 0%, #131417 55%, #0f1012 100%)',
+    background: 'linear-gradient(180deg, #141414 0%, #101210 55%, #0B0B0B 100%)',
     boxShadow: '0 30px 80px rgba(0,0,0,0.65), 0 8px 24px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.07), inset 0 0 0 1px rgba(255,255,255,0.06)',
 };
 
@@ -179,7 +179,7 @@ export function PhoneStoreUI() {
             <div className="absolute left-1/2 top-1/2" style={{ zoom: scale, width: PANEL_W, height: Math.min(PANEL_H, REF_VIEWPORT_H - 48), transform: 'translate(-50%, -50%)' }}>
                 <div
                     data-ui-zoom
-                    className="dark absolute inset-0 isolate flex flex-col overflow-hidden rounded-[18px] text-[#f2f3f5]"
+                    className="dark absolute inset-0 isolate flex flex-col overflow-hidden rounded-[18px] text-[#F0F0F0]"
                     style={{ ...PANEL_VARS, ...PANEL, animation: 'phonestore-in 0.34s cubic-bezier(0.22,0.9,0.3,1)' }}
                     onPointerDown={e => e.stopPropagation()}
                 >
@@ -235,7 +235,7 @@ export function PhoneStoreUI() {
                                         role="tab"
                                         aria-selected={on}
                                         onClick={() => showKind(k)}
-                                        className={`relative h-[36px] flex-1 rounded-[10px] text-[14.5px] font-semibold transition-colors duration-200 ${on ? 'text-[#2b1703]' : 'text-ios-gray hover:text-white'}`}
+                                        className={`relative h-[36px] flex-1 rounded-[10px] text-[14.5px] font-semibold transition-colors duration-200 ${on ? 'text-[#0B0B0B]' : 'text-ios-gray hover:text-white'}`}
                                     >
                                         {kindLabel(k)}
                                     </button>
@@ -266,7 +266,7 @@ export function PhoneStoreUI() {
                                             className="h-[84px] w-[84px] object-contain transition-transform duration-200 group-hover:scale-[1.06]"
                                         />
                                         <span className="mt-1 w-full truncate text-[12.5px] font-medium leading-tight text-white/90">{shortLabel(p.label)}</span>
-                                        {on && <span aria-hidden className="pointer-events-none absolute inset-0 rounded-[13px]" style={{ boxShadow: 'inset 0 0 0 2px #F59E0B' }} />}
+                                        {on && <span aria-hidden className="pointer-events-none absolute inset-0 rounded-[13px]" style={{ boxShadow: 'inset 0 0 0 2px #7FA696' }} />}
                                         <span className="mt-0.5 text-[12px] tabular-nums leading-tight text-ios-gray">{money(p.price)}</span>
                                     </button>
                                 );
@@ -276,8 +276,8 @@ export function PhoneStoreUI() {
 
                     <div className="shrink-0 border-t border-white/[0.06] px-6 pb-5 pt-4">
                         {bought ? (
-                            <div className="flex items-center gap-3 rounded-[12px] bg-surface p-3.5 shadow-[inset_0_0_0_1px_rgba(245,165,36,0.45)]" style={{ animation: 'casestore-pop 0.32s cubic-bezier(0.22,0.9,0.3,1)' }}>
-                                <span className="flex h-[30px] w-[30px] shrink-0 items-center justify-center rounded-full text-[#2b1703]" style={{ background: BUY_BG }}>
+                            <div className="flex items-center gap-3 rounded-[12px] bg-surface p-3.5 shadow-[inset_0_0_0_1px_rgba(127,166,150,0.45)]" style={{ animation: 'casestore-pop 0.32s cubic-bezier(0.22,0.9,0.3,1)' }}>
+                                <span className="flex h-[30px] w-[30px] shrink-0 items-center justify-center rounded-full text-[#0B0B0B]" style={{ background: BUY_BG }}>
                                     <Check className="h-[17px] w-[17px]" strokeWidth={3.2} />
                                 </span>
                                 <div className="min-w-0 flex-1">
@@ -335,7 +335,7 @@ export function PhoneStoreUI() {
                                     type="button"
                                     onClick={() => void buy()}
                                     disabled={!phone || busy || short}
-                                    className="flex h-[48px] min-w-[190px] shrink-0 items-center justify-center rounded-[13px] px-6 text-[16px] font-semibold text-[#2b1703] transition-transform duration-150 active:scale-[0.98] disabled:opacity-45"
+                                    className="flex h-[48px] min-w-[190px] shrink-0 items-center justify-center rounded-[13px] px-6 text-[16px] font-semibold text-[#0B0B0B] transition-transform duration-150 active:scale-[0.98] disabled:opacity-45"
                                     style={{ background: BUY_BG }}
                                 >
                                     {busy ? <Spinner /> : phone ? t('phonestore.buy', 'Buy · {amount}', { amount: money(phone.price) }) : t('phonestore.buyNone', 'Buy')}
