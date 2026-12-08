@@ -131,7 +131,7 @@ export function getLocale(): string {
 }
 
 export function usesMetricUnits(code = currentCode): boolean {
-    return code.toLowerCase() === 'pt-br';
+    return ['pt-br', 'sv', 'sv-se'].includes(code.toLowerCase());
 }
 
 export function getCatalogVersion(): number {
@@ -139,7 +139,7 @@ export function getCatalogVersion(): number {
 }
 
 const LOCALE_TAGS: Record<string, string> = {
-    en: 'en-US', pt: 'pt-PT', no: 'nb-NO', zh: 'zh-CN',
+    sv: 'sv-SE', en: 'en-US', pt: 'pt-PT', no: 'nb-NO', zh: 'zh-CN',
 };
 
 export function getLocaleTag(): string {
