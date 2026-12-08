@@ -319,6 +319,11 @@ end
 ---@param row table the phone's slot
 ---@param design CaseDesign? nil for no case
 ---@return boolean written
+local function motivSwap(src, row, entry, design)
+    local old = caseOn(row)
+    return exports.melabs_inventory:SwapPhoneCase(src, row, entry, design, old and itemData(old) or nil) == true
+end
+
 local function fit(src, row, design)
     local metadata = {}
     for key, value in pairs(type(row.metadata) == 'table' and row.metadata or {}) do metadata[key] = value end
@@ -464,12 +469,14 @@ function actions.buy(src, payload)
             done = pcall(store.save, cid, design, owned)
             equipped = design
         elseif row then
-            local old = caseOn(row)
-            done = not old or give(src, old)
-            if done then
-                done = fit(src, row, design)
-                if done and isInUse(src, row) then equipped = design end
+            if GetResourceState('melabs_inventory') == 'started' then
+                done = motivSwap(src, row, nil, design)
+            else
+                local old = caseOn(row)
+                done = not old or give(src, old)
+                if done then done = fit(src, row, design) end
             end
+            if done and isInUse(src, row) then equipped = design end
         else
             done = give(src, design)
         end
@@ -534,6 +541,12 @@ end
 local function fitFromItem(src, cid, entry, design, row)
     local res = exclusive(cid, function()
         if cased(row) then return util.fail('cases.phoneCased', 'That phone comes in its own case') end
+        if GetResourceState('melabs_inventory') == 'started' then
+            if not motivSwap(src, row, entry, design) then
+                return util.fail('cases.wearFailed', 'That did not work. Try again.')
+            end
+            return util.ok({ equipped = design })
+        end
         local old = caseOn(row)
         if not inventory.removeFromSlot(src, ITEM, entry.slot, 1) then
             return util.fail('common.serverError', 'Something went wrong')
@@ -555,6 +568,7 @@ local function fitFromItem(src, cid, entry, design, row)
     else
         notify.to(src, res.message, 'error')
     end
+    return res
 end
 
 ---Using a case item: with one phone on them it is fitted to that phone; with several the player is
@@ -624,8 +638,7 @@ function actions.fitTo(src, payload)
     if not entry or not design then return util.fail('cases.gone', 'You no longer have that case') end
     local row = payload.phone ~= nil and inventory.getSlot(src, payload.phone) or nil
     if not row or not PHONES[row.name] then return util.fail('cases.noPhone', 'You need a phone to put it on') end
-    fitFromItem(src, cid, entry, design, row)
-    return util.ok({})
+    return fitFromItem(src, cid, entry, design, row)
 end
 
 ---Takes the case off a phone: the one in a given slot, or the one the player is using. As an item
@@ -646,8 +659,12 @@ function actions.takeOff(src, payload)
             if row and not PHONES[row.name] then row = nil end
             local worn = caseOn(row)
             if not row or not worn then return util.ok({ equipped = false }) end
-            if not give(src, worn) then return util.fail('cases.noRoom', 'You have no room to carry that') end
-            fit(src, row, nil)
+            if GetResourceState('melabs_inventory') == 'started' then
+                if not motivSwap(src, row, nil, nil) then return util.fail('cases.takeOffFailed', 'The case could not be taken off') end
+            else
+                if not give(src, worn) then return util.fail('cases.noRoom', 'You have no room to carry that') end
+                if not fit(src, row, nil) then return util.fail('cases.takeOffFailed', 'The case could not be taken off') end
+            end
             if isInUse(src, row) then announce(src, nil) end
             return util.ok({ equipped = false })
         end
