@@ -43,11 +43,14 @@ end
 ---@param amount number
 ---@param reason? string Optional reason string passed to the framework's logger.
 function money.add(source, moneyType, amount, reason)
+    if GetResourceState('melabs_inventory') == 'started' and oxIsCash(moneyType) then
+        return exports.melabs_inventory:AddItem(source, 'money', amount)
+    end
     local p = player_mod.get(source)
     if not p then return end
 
     if framework.qb then
-        p.Functions.AddMoney(convertType(moneyType), amount, reason)
+        return p.Functions.AddMoney(convertType(moneyType), amount, reason)
     elseif framework.name == 'esx' then
         p.addAccountMoney(convertType(moneyType), amount)
     elseif framework.name == 'ox' then
@@ -70,11 +73,14 @@ end
 ---@param reason? string Optional reason string passed to the framework's logger.
 ---@return boolean removed
 function money.remove(source, moneyType, amount, reason)
+    if GetResourceState('melabs_inventory') == 'started' and oxIsCash(moneyType) then
+        return exports.melabs_inventory:RemoveItem(source, 'money', amount) == true
+    end
     local p = player_mod.get(source)
     if not p then return false end
 
     if framework.qb then
-        return p.Functions.RemoveMoney(convertType(moneyType), amount, reason) ~= false
+        return p.Functions.RemoveMoney(convertType(moneyType), amount, reason) == true
     elseif framework.name == 'esx' then
         p.removeAccountMoney(convertType(moneyType), amount)
         return true
@@ -103,6 +109,9 @@ end
 ---@param moneyType string
 ---@return number
 function money.get(source, moneyType)
+    if GetResourceState('melabs_inventory') == 'started' and oxIsCash(moneyType) then
+        return exports.melabs_inventory:GetItemCount(source, 'money') or 0
+    end
     local p = player_mod.get(source)
     if not p then return 0 end
 
