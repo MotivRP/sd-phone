@@ -43,6 +43,9 @@ local ON_LAYER = framework.aicore == true
 ---return their own success signal; framework paths cover the rest; with no backend, always false.
 ---@return fun(source: number, item: string, count: number, metadata?: table): boolean
 local function chooseAdd()
+    if GetResourceState('melabs_inventory') == 'started' then
+        return function(src, item, count, metadata) return exports.melabs_inventory:AddItem(src, item, count, metadata) end
+    end
     if ON_LAYER then
         return function(src, item, count, metadata) return exports[LAYER]:AddItem(src, item, count, metadata) == true end
     end
@@ -105,6 +108,9 @@ inventory.add = chooseAdd()
 ---Every path answers 0, never nil, when the player or item can't be resolved.
 ---@return fun(source: number, item: string): number
 local function chooseCount()
+    if GetResourceState('melabs_inventory') == 'started' then
+        return function(src, item) return exports.melabs_inventory:GetItemCount(src, item) or 0 end
+    end
     if ON_LAYER then return function(src, item) return exports[LAYER]:GetItemCount(src, item) or 0 end end
     if active == OX then
         return function(src, item)
@@ -256,6 +262,9 @@ end
 ---report their own result; the ESX path verifies the held count first; with no backend, always false.
 ---@return fun(source: number, item: string, count: number, metadata?: table): boolean
 local function chooseRemove()
+    if GetResourceState('melabs_inventory') == 'started' then
+        return function(src, item, count, metadata) return exports.melabs_inventory:RemoveItem(src, item, count, metadata) end
+    end
     if ON_LAYER then
         return function(src, item, count, metadata) return exports[LAYER]:RemoveItem(src, item, count, metadata) == true end
     end
@@ -317,6 +326,9 @@ inventory.remove = chooseRemove()
 ---weight maths, and with no backend the answer is always false.
 ---@return fun(source: number, item: string, count: number, slot?: any): boolean
 local function chooseCanCarry()
+    if GetResourceState('melabs_inventory') == 'started' then
+        return function(src, item, count, metadata) return exports.melabs_inventory:CanCarryItem(src, item, count, metadata) end
+    end
     if ON_LAYER then
         return function(src, item, count) return exports[LAYER]:CanCarryItem(src, item, count) == true end
     end
@@ -509,6 +521,7 @@ local QBCORE = 'qb-core'
 ---slot-metadata path exists (plain ESX inventory).
 ---@return string|nil
 local function slotBackend()
+    if GetResourceState('melabs_inventory') == 'started' then return 'melabs_inventory' end
     if ON_LAYER then return LAYER end
     if slotLatched then return slotLatched end
     for _, name in ipairs(LATCHING) do
@@ -555,6 +568,29 @@ end
 ---  containerItems(src, slot) -> table|nil  items inside a container item's inventory
 ---@type table<string, table>
 local SLOT_BACKENDS = {
+    ['melabs_inventory'] = {
+        search = function(src, item)
+            local out = {}
+            local rows = exports.melabs_inventory:Search(src, 'slots', item)
+            for _, row in pairs(type(rows) == 'table' and rows or {}) do
+                local entry = slotEntry(row.slot, row.name, row.count, row.metadata)
+                if entry then out[#out + 1] = entry end
+            end
+            table.sort(out, function(a, b) return a.slot < b.slot end)
+            return out
+        end,
+        get = function(src, slot)
+            local row = exports.melabs_inventory:GetSlot(src, slot)
+            if not row then return nil end
+            return slotEntry(row.slot or slot, row.name, row.count, row.metadata)
+        end,
+        setMetadata = function(src, slot, metadata)
+            return exports.melabs_inventory:SetMetadata(src, slot, metadata) == true
+        end,
+        removeFromSlot = function(src, item, slot, count)
+            return exports.melabs_inventory:RemoveItem(src, item, count or 1, nil, slot) == true
+        end,
+    },
     [OX] = {
         search = function(src, item)
             local out = {}
