@@ -38,21 +38,28 @@ const BOUGHT_MS = 8000;
 const LEATHER_GRAIN = `url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='g'><feTurbulence type='fractalNoise' baseFrequency='0.95' numOctaves='3' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='100%25' height='100%25' filter='url(%23g)'/></svg>")`;
 
 /** The panel is Eucalyptus 2.0 Premium; the shared option tiles and colour grids read these. */
-const PANEL_VARS = {
-    '--label':       '240 240 240',
-    '--hairline':    '240 240 240',
-    '--ios-gray':    '181 181 181',
-    '--base':        '11 11 11',
-    '--surface':     '32 36 33',
-    '--elevated':    '41 59 50',
-    '--control':     '48 54 51',
-    '--well':        '56 62 58',
+function themeRgb(token: string, fallback: string): string {
+    if (typeof document === 'undefined') return fallback;
+    const value = getComputedStyle(document.documentElement).getPropertyValue(token).trim();
+    if (/^#[0-9a-f]{6}$/i.test(value)) return [1,3,5].map(i => parseInt(value.slice(i,i+2),16)).join(' ');
+    const rgb = value.match(/^rgba?\(\s*(\d+)[,\s]+(\d+)[,\s]+(\d+)/);
+    return rgb ? rgb.slice(1,4).join(' ') : fallback;
+}
+const panelVars = () => ({
+    '--label':       themeRgb('--mot-text', '240 240 240'),
+    '--hairline':    themeRgb('--mot-border', '240 240 240'),
+    '--ios-gray':    themeRgb('--mot-muted', '181 181 181'),
+    '--base':        themeRgb('--mot-bg', '11 11 11'),
+    '--surface':     themeRgb('--mot-surface', '32 36 33'),
+    '--elevated':    themeRgb('--mot-surface-accent', '41 59 50'),
+    '--control':     themeRgb('--mot-control-hover', '48 54 51'),
+    '--well':        themeRgb('--mot-border', '56 62 58'),
     '--safe-top':    '0px',
     '--safe-bottom': '0px',
-} as CSSProperties;
+} as CSSProperties);
 
 const LEATHER: CSSProperties = {
-    background: 'linear-gradient(180deg, #141414 0%, #101210 55%, #0B0B0B 100%)',
+    background: 'var(--mot-content,linear-gradient(180deg,#141414,#0B0B0B))',
     boxShadow: '0 30px 80px rgba(0,0,0,0.65), 0 8px 24px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.07), inset 0 0 0 1px rgba(255,255,255,0.06)',
 };
 
@@ -70,7 +77,7 @@ function startDesign(s: StoreState): Design {
 
 function Keycap({ children }: { children: ReactNode }) {
     return (
-        <span className="inline-flex h-[22px] min-w-[30px] items-center justify-center rounded-[6px] px-1.5 text-[11.5px] font-semibold text-white/85" style={{ background: '#202421', boxShadow: '0 1px 0 #000, inset 0 0 0 1px rgba(255,255,255,0.10)' }}>
+        <span className="inline-flex h-[22px] min-w-[30px] items-center justify-center rounded-[6px] px-1.5 text-[11.5px] font-semibold text-white/85" style={{ background: 'var(--mot-surface,#202421)', boxShadow: '0 1px 0 #000, inset 0 0 0 1px rgba(255,255,255,0.10)' }}>
             {children}
         </span>
     );
@@ -87,7 +94,7 @@ function ScreenToggle({ on, onChange }: { on: boolean; onChange: (on: boolean) =
             aria-pressed={on}
             onPointerDown={e => e.stopPropagation()}
             onClick={() => onChange(!on)}
-            className={`pointer-events-auto flex h-[41px] items-center gap-2 rounded-[12px] px-3.5 text-[13px] font-semibold transition-[color,transform] duration-150 active:scale-95 ${on ? 'text-[#7FA696]' : 'text-white/80 hover:text-white'}`}
+            className={`pointer-events-auto flex h-[41px] items-center gap-2 rounded-[12px] px-3.5 text-[13px] font-semibold transition-[color,transform] duration-150 active:scale-95 ${on ? 'text-[var(--mot-accent,#7FA696)]' : 'text-white/80 hover:text-white'}`}
             style={{ ...LEATHER, boxShadow: on ? `${STRIP_SHADOW}, inset 0 0 0 1.5px rgba(127,166,150,0.55)` : STRIP_SHADOW }}
         >
             <Smartphone className={`h-[16px] w-[16px] ${on ? '' : 'text-white/55'}`} strokeWidth={2.2} fill={on ? 'rgba(127,166,150,0.25)' : 'none'} />
@@ -414,7 +421,7 @@ export function CaseStoreUI() {
                 {boughtHere ? (
                     <div className="mt-3 rounded-[12px] bg-surface p-3.5 shadow-[inset_0_0_0_1px_rgba(127,166,150,0.45)]" style={{ animation: 'casestore-pop 0.32s cubic-bezier(0.22,0.9,0.3,1)' }}>
                         <div className="flex items-start gap-3">
-                            <span className="mt-[1px] flex h-[30px] w-[30px] shrink-0 items-center justify-center rounded-full text-[#0B0B0B]" style={{ background: BUY_BG }}>
+                            <span className="mt-[1px] flex h-[30px] w-[30px] shrink-0 items-center justify-center rounded-full text-[var(--mot-accent-text,#0B0B0B)]" style={{ background: BUY_BG }}>
                                 <Check className="h-[17px] w-[17px]" strokeWidth={3.2} />
                             </span>
                             <div className="min-w-0 flex-1">
@@ -436,7 +443,7 @@ export function CaseStoreUI() {
                             <div className="mt-3 flex items-center gap-3 px-1">
                                 <div className="min-w-0 flex-1">
                                     <div className="text-[14.5px] font-medium leading-tight">{t('cases.putOnNow', 'Put it on now')}</div>
-                                    <div className={`mt-0.5 text-[12.5px] leading-snug ${state.blocked ? 'text-[#7FA696]' : 'text-ios-gray'}`}>{wearNote}</div>
+                                    <div className={`mt-0.5 text-[12.5px] leading-snug ${state.blocked ? 'text-[var(--mot-accent,#7FA696)]' : 'text-ios-gray'}`}>{wearNote}</div>
                                 </div>
                                 <Toggle on={wearNow} disabled={state.blocked} activeColor={ACCENT} onChange={setWear} ariaLabel={t('cases.putOnNow', 'Put it on now')} />
                             </div>
@@ -453,7 +460,7 @@ export function CaseStoreUI() {
                             style={action === 'wearing' ? undefined : { background: BUY_BG }}
                         >
                             {busy ? (
-                                <Spinner size={22} className="!border-[#0B0B0B]/25 !border-t-[#0B0B0B]" />
+                                <Spinner size={22} className="!border-[var(--mot-accent-text,#0B0B0B)]/25 !border-t-[var(--mot-accent-text,#0B0B0B)]" />
                             ) : action === 'buy' ? (
                                 t('cases.buyFor', 'Buy · {amount}', { amount: money(price) })
                             ) : action === 'wear' ? (
@@ -548,7 +555,7 @@ export function CaseStoreUI() {
                 <div
                     data-ui-zoom
                     className="dark absolute isolate flex cursor-auto flex-col overflow-hidden rounded-[18px] text-[#F0F0F0]"
-                    style={{ ...PANEL_VARS, ...LEATHER, inset: MARGIN, animation: PANEL_IN }}
+                    style={{ ...panelVars(), ...LEATHER, inset: MARGIN, animation: PANEL_IN }}
                     onPointerDown={e => e.stopPropagation()}
                     onWheel={e => e.stopPropagation()}
                 >
@@ -591,8 +598,8 @@ export function CaseStoreUI() {
 
                             {state.items && state.owned.length > 0 && (
                                 <div className="relative mt-4 flex shrink-0 items-center gap-3 overflow-hidden rounded-[12px] bg-surface py-3 pe-3 ps-4 shadow-[inset_0_0_0_1px_rgba(255,255,255,0.06)]">
-                                    <span aria-hidden className="absolute inset-y-0 start-0 w-[3px] bg-[#7FA696]" />
-                                    <PackageOpen className="h-[21px] w-[21px] shrink-0 text-[#7FA696]" strokeWidth={2.1} />
+                                    <span aria-hidden className="absolute inset-y-0 start-0 w-[3px] bg-[var(--mot-accent,#7FA696)]" />
+                                    <PackageOpen className="h-[21px] w-[21px] shrink-0 text-[var(--mot-accent,#7FA696)]" strokeWidth={2.1} />
                                     <div className="min-w-0 flex-1">
                                         <div className="text-[14px] font-semibold leading-tight">
                                             {t('cases.collectTitle', '{n} cases from before are waiting', { n: state.owned.length })}
@@ -612,7 +619,7 @@ export function CaseStoreUI() {
                                 </div>
                             )}
                             {collectNote && (
-                                <p className={`mt-2 shrink-0 px-1 text-[13.5px] font-medium ${collectNote.bad ? 'text-ios-red' : 'text-[#7FA696]'}`}>{collectNote.text}</p>
+                                <p className={`mt-2 shrink-0 px-1 text-[13.5px] font-medium ${collectNote.bad ? 'text-ios-red' : 'text-[var(--mot-accent,#7FA696)]'}`}>{collectNote.text}</p>
                             )}
 
                             {tabs.length > 1 && (
