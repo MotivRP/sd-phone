@@ -159,10 +159,10 @@ export function PhonePanel({ phone, palette, look, name, trim, onTrim, onPhone }
                                                         className={`flex h-[36px] w-full items-center justify-center gap-1.5 rounded-[10px] text-[14px] font-semibold transition-[transform,background-color,color] duration-150 active:scale-[0.98] ${
                                                             fitted
                                                                 ? 'bg-white/[0.06] text-white/75 hover:bg-white/[0.1] hover:text-white'
-                                                                : 'bg-control text-white shadow-[0_0_0_2px_#F59E0B]'
+                                                                : 'bg-control text-white shadow-[0_0_0_2px_var(--mot-accent,#7FA696)]'
                                                         }`}
                                                     >
-                                                        {!fitted && <Check className="h-[15px] w-[15px] text-[#F5A524]" strokeWidth={3} />}
+                                                        {!fitted && <Check className="h-[15px] w-[15px] text-[var(--mot-accent,#7FA696)]" strokeWidth={3} />}
                                                         {t('cases.trimStandard', 'Standard')}
                                                     </button>
                                                 </div>
@@ -187,7 +187,7 @@ export function PhonePanel({ phone, palette, look, name, trim, onTrim, onPhone }
             <p
                 role="status"
                 className={`flex shrink-0 items-center justify-center gap-1.5 px-1 pt-3 text-center text-[13px] leading-[18px] ${
-                    error ? 'font-medium text-ios-red' : dirty ? 'font-medium text-[#F5A524]' : 'text-ios-gray'
+                    error ? 'font-medium text-ios-red' : dirty ? 'font-medium text-[var(--mot-accent,#7FA696)]' : 'text-ios-gray'
                 }`}
             >
                 <span className="truncate">
